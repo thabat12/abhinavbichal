@@ -1,0 +1,27 @@
+---
+import { formatDate, type Post } from '../lib/posts';
+interface Props { posts: Post[]; }
+const { posts } = Astro.props;
+---
+<ul class="posts">
+  {posts.map((p) => (
+    <li>
+      <time class="ui small muted" datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+      <div>
+        <a href={`/blog/${p.id}/`}>{p.data.title}</a>
+        {p.data.draft && <span class="ui small muted"> · draft</span>}
+        {p.data.description && <p class="muted small">{p.data.description}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+<style>
+  .posts { list-style: none; padding: 0; margin: 1rem 0 0; }
+  li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px dashed var(--border); }
+  li:last-child { border-bottom: 0; }
+  time { padding-top: 0.2rem; white-space: nowrap; }
+  a { color: var(--text); text-decoration: none; font-weight: 600; }
+  a:hover { color: var(--accent); }
+  p { margin: 0.15rem 0 0; }
+  @media (max-width: 520px) { li { grid-template-columns: 1fr; gap: 0.1rem; } }
+</style>

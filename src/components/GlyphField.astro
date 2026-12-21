@@ -1,0 +1,143 @@
+---
+// Full-screen field of faint glyphs that "wake up" around the cursor.
+// Tweak the CONFIG object in the script below to change the feel.
+---
+<canvas id="glyph-field" aria-hidden="true"></canvas>
+<div id="glyph-readout" class="readout" aria-hidden="true"></div>
+
+<style>
+  #glyph-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .readout {
+    position: fixed; z-index: 1; pointer-events: none; opacity: 0;
+    font: 11px/1.3 var(--font-mono); color: var(--accent); white-space: pre;
+    transition: opacity 0.3s; transform: translate(16px, 16px);
+  }
+</style>
+
+<script>
+  const CONFIG = {
+    cell: 20,              // grid spacing in px
+    radius: 140,           // how far the cursor's influence reaches
+    decay: 0.92,           // how quickly glyphs fade back (closer to 1 = longer trails)
+    baseAlpha: 0.07,       // resting visibility of the grid
+    ambientRate: 0.0008,   // random flickers per cell per frame when idle
+    glyphs: '01<>/\\{}[]=+*#$%&?:;ABCDEF0123456789',
+  };
+
+  const canvas = document.getElementById('glyph-field') as HTMLCanvasElement;
+  const readout = document.getElementById('glyph-readout') as HTMLDivElement;
+  const ctx = canvas.getContext('2d')!;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rand = () => CONFIG.glyphs[(Math.random() * CONFIG.glyphs.length) | 0];
+
+  let cols = 0, rows = 0, dpr = 1;
+  let chars: string[] = [];
+  let energy: Float32Array = new Float32Array(0);
+  let base: HTMLCanvasElement;
+  let colors = { bg: '#000', fg: '#fff', accent: '#f80' };
+  const pointer = { x: -1e4, y: -1e4, px: -1e4, py: -1e4, active: false };
+
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    colors = {
+      bg: s.getPropertyValue('--bg').trim(),
+      fg: s.getPropertyValue('--text').trim(),
+      accent: s.getPropertyValue('--accent').trim(),
+    };
+  }
+
+  function setup() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = innerWidth, h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    cols = Math.ceil(w / CONFIG.cell); rows = Math.ceil(h / CONFIG.cell);
+    chars = Array.from({ length: cols * rows }, rand);
+    energy = new Float32Array(cols * rows);
+    readColors();
+
+    // Pre-render the resting grid once; each frame only touches "awake" cells.
+    base = document.createElement('canvas');
+    base.width = canvas.width; base.height = canvas.height;
+    const b = base.getContext('2d')!;
+    b.scale(dpr, dpr);
+    b.font = `${CONFIG.cell * 0.6}px ui-monospace, Menlo, monospace`;
+    b.textAlign = 'center'; b.textBaseline = 'middle';
+    b.fillStyle = colors.fg; b.globalAlpha = CONFIG.baseAlpha;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        b.fillText(chars[r * cols + c], c * CONFIG.cell + CONFIG.cell / 2, r * CONFIG.cell + CONFIG.cell / 2);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = b.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.drawImage(base, 0, 0, innerWidth, innerHeight);
+  }
+
+  function excite(x: number, y: number) {
+    const R = CONFIG.radius, cell = CONFIG.cell;
+    const c0 = Math.max(0, ((x - R) / cell) | 0), c1 = Math.min(cols - 1, ((x + R) / cell) | 0);
+    const r0 = Math.max(0, ((y - R) / cell) | 0), r1 = Math.min(rows - 1, ((y + R) / cell) | 0);
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const dx = c * cell + cell / 2 - x, dy = r * cell + cell / 2 - y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d > R) continue;
+        const i = r * cols + c;
+        const e = Math.pow(1 - d / R, 1.6);
+        if (e > energy[i]) energy[i] = e;
+      }
+    }
+  }
+
+  function frame() {
+    const cell = CONFIG.cell;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.drawImage(base, 0, 0, innerWidth, innerHeight);
+
+    if (pointer.active) {
+      // interpolate along the path so fast swipes leave a continuous trail
+      const steps = Math.max(1, Math.ceil(Math.hypot(pointer.x - pointer.px, pointer.y - pointer.py) / (cell * 2)));
+      for (let s = 1; s <= steps; s++)
+        excite(pointer.px + ((pointer.x - pointer.px) * s) / steps, pointer.py + ((pointer.y - pointer.py) * s) / steps);
+      pointer.px = pointer.x; pointer.py = pointer.y;
+    }
+
+    for (let i = 0; i < energy.length; i++) {
+      if (Math.random() < CONFIG.ambientRate) energy[i] = Math.max(energy[i], 0.35 + Math.random() * 0.3);
+      const e = energy[i];
+      if (e < 0.02) { energy[i] = 0; continue; }
+      if (Math.random() < e * 0.35) chars[i] = rand(); // scramble while awake
+      const x = (i % cols) * cell, y = ((i / cols) | 0) * cell;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(x, y, cell, cell);
+      ctx.globalAlpha = Math.min(1, CONFIG.baseAlpha + e);
+      ctx.fillStyle = e > 0.55 ? colors.accent : colors.fg;
+      ctx.fillText(chars[i], x + cell / 2, y + cell / 2);
+      energy[i] = e * CONFIG.decay;
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+
+  function onMove(x: number, y: number) {
+    if (!pointer.active) { pointer.px = x; pointer.py = y; }
+    pointer.x = x; pointer.y = y; pointer.active = true;
+    readout.style.left = `${x}px`; readout.style.top = `${y}px`;
+    readout.style.opacity = '0.85';
+    readout.textContent =
+      `x:${String(Math.round(x)).padStart(4, '0')} y:${String(Math.round(y)).padStart(4, '0')}\n` +
+      `0x${((x * 7919 + y * 104729) >>> 0).toString(16).padStart(8, '0').slice(-8)}`;
+  }
+
+  addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', (e) => onMove(e.clientX, e.clientY), { passive: true });
+  document.addEventListener('pointerleave', () => { pointer.active = false; readout.style.opacity = '0'; });
+  addEventListener('blur', () => { pointer.active = false; readout.style.opacity = '0'; });
+  let resizeTimer: number;
+  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(setup, 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setup);
+
+  setup();
+  if (!reduceMotion) requestAnimationFrame(frame);
+</script>

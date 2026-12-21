@@ -1,0 +1,80 @@
+/* ─── Theme tokens: tweak these to restyle the whole site ─────────── */
+:root {
+  --bg: #faf6ef;
+  --surface: #f3ebdd;
+  --text: #291f1d;
+  --muted: #6e615a;
+  --border: #e6d8bd;
+  --accent: #8a5a3f;
+  --accent-soft: #ede2d0;
+  --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --measure: 42rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17130f;
+    --surface: #211b16;
+    --text: #efe6da;
+    --muted: #a99b8d;
+    --border: #3a2f26;
+    --accent: #d9a27f;
+    --accent-soft: #33271e;
+  }
+  .astro-code, .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.125rem/1.7 var(--font-body);
+  text-rendering: optimizeLegibility;
+}
+.container { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
+main.container { padding-top: 3rem; padding-bottom: 4rem; min-height: 70vh; }
+
+a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, h3, h4 { line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 2.25rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.5rem; margin-top: 2.5rem; }
+h3 { font-size: 1.2rem; margin-top: 2rem; }
+img { max-width: 100%; height: auto; border-radius: 6px; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+blockquote {
+  margin: 1.5rem 0; padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid var(--accent); color: var(--muted); font-style: italic;
+}
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); padding: 0.1em 0.35em; border-radius: 4px; }
+pre { padding: 1rem 1.25rem; border-radius: 8px; overflow-x: auto; font-size: 0.9rem; line-height: 1.55; border: 1px solid var(--border); }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: left; }
+
+/* UI bits */
+.ui { font-family: var(--font-ui); }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+.eyebrow { font: 600 0.75rem/1 var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.tag {
+  display: inline-block; font: 0.8rem/1 var(--font-ui); padding: 0.3rem 0.55rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); text-decoration: none; margin: 0 0.35rem 0.35rem 0;
+}
+.tag:hover { text-decoration: none; filter: brightness(0.95); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 3rem; }
+.section-head h2 { margin: 0; }
+.section-head a { font: 0.9rem var(--font-ui); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Full-bleed pages (home): keep chrome above the background canvas */
+body.full-bleed header, body.full-bleed footer { position: relative; z-index: 2; background: var(--bg); }
+main.bleed { padding: 0; }

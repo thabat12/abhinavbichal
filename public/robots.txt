@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abhinavbichal.com/sitemap-index.xml
