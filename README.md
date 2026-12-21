@@ -89,6 +89,7 @@ aws cloudformation describe-stacks --stack-name personal-blog --region us-east-1
 
 1. Push this folder to a GitHub repo.
 2. Re-deploy the stack with `GitHubRepo=thabat12/abhinavbichal` added to `--parameter-overrides`
+   and `--capabilities CAPABILITY_IAM` added to the command (it creates an IAM role)
    (add `CreateGitHubOidcProvider=false` if your account already has GitHub's OIDC provider).
 3. In the repo's Settings → Secrets and variables → Actions → **Variables**, add
    `AWS_DEPLOY_ROLE_ARN`, `S3_BUCKET` and `CLOUDFRONT_DISTRIBUTION_ID` from the stack outputs.
