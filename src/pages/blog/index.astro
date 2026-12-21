@@ -7,8 +7,8 @@ const posts = await getPosts();
 const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
 ---
-<BaseLayout title="Writing" description="Everything I've written, newest first.">
-  <h1>Writing</h1>
+<BaseLayout title="Blog" description="Everything I've written, newest first.">
+  <h1>Blog</h1>
   <p class="muted">Musings, notes, and essays. Subscribe via <a href="/rss.xml">RSS</a>.</p>
   {tags.length > 0 && <p>{tags.map((t) => <a class="tag" href={`/tags/${slugifyTag(t)}/`}>#{t}</a>)}</p>}
   {[...byYear].map(([year, list]) => (

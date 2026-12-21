@@ -13,7 +13,7 @@ export async function GET(context) {
       description: p.data.description,
       pubDate: p.data.date,
       categories: p.data.tags,
-      link: `/posts/${p.id}/`,
+      link: `/blog/${p.id}/`,
     })),
   });
 }

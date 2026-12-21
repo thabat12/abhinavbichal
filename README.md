@@ -1,6 +1,6 @@
 # abhinavbichal.com
 
-My personal website and blog (v2). A fast, static site built with [Astro](https://astro.build), hosted on AWS
+My personal website and blog. A fast, static site built with [Astro](https://astro.build), hosted on AWS
 (S3 + CloudFront). Posts are plain Markdown files.
 
 ## Daily workflow: write a musing → publish
@@ -18,20 +18,18 @@ Drafts (`draft: true`) show up in `npm run dev` with a "draft" label but are nev
 
 | What | Where |
 | --- | --- |
-| Name, headline, degrees, social links, nav | `src/consts.ts` |
-| Work experience, education, skills | `src/data/experience.ts` |
-| Home page intro | `src/pages/index.astro` |
-| About page | `src/pages/about.astro` |
-| Now page (Markdown) | `src/pages/now.md` |
-| Headshot | `src/assets/headshot.jpg` |
-| Downloadable files (PDFs, notebooks) | `public/files/` → `/files/...` |
+| Name, social links, nav | `src/consts.ts` |
+| Home page text | `src/pages/index.astro` |
+| Home page glyph animation (cell size, radius, trail length, characters) | `CONFIG` in `src/components/GlyphField.astro` |
+| Heading "decode" effect | `src/components/ScrambleText.astro` |
 | Blog posts | `src/content/posts/*.md` |
-| Projects (cards with images; `featured: true` shows on home) | `src/content/projects/*.md` (`npm run new -- "Name" --template project`), images in `src/assets/projects/` |
 | New-post templates | `templates/` (add your own: `templates/foo.md` → `--template foo`) |
 | Colors, fonts, spacing | `src/styles/global.css` (CSS variables at the top) |
-| Page layouts | `src/layouts/` (Base, Post, Page) |
+| Page layouts | `src/layouts/` |
 | Images in posts | `public/images/` → reference as `/images/x.jpg` |
 | Domain (for RSS/sitemap) | `astro.config.mjs` → `site`, plus `public/robots.txt` |
+
+The home animation respects the visitor's "reduce motion" setting and follows light/dark mode.
 
 Post frontmatter:
 
@@ -43,8 +41,6 @@ updated: 2027-01-05   # optional
 tags: [musings, tech]
 draft: false
 ```
-
-Images in `src/assets/` are automatically resized and converted to WebP at build time.
 
 Built-in: RSS feed (`/rss.xml`), sitemap, tag pages, reading time, prev/next links,
 light/dark mode, syntax highlighting, 404 page.

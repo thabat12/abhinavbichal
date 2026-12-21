@@ -74,3 +74,7 @@ th, td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: le
 .section-head h2 { margin: 0; }
 .section-head a { font: 0.9rem var(--font-ui); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Full-bleed pages (home): keep chrome above the background canvas */
+body.full-bleed header, body.full-bleed footer { position: relative; z-index: 2; background: var(--bg); }
+main.bleed { padding: 0; }

@@ -1,68 +1,68 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import ExperienceList from '../components/ExperienceList.astro';
+import GlyphField from '../components/GlyphField.astro';
+import ScrambleText from '../components/ScrambleText.astro';
+import { SOCIALS } from '../consts';
 import { getPosts } from '../lib/posts';
-import { experience } from '../data/experience';
-import { AUTHOR, HEADLINE, CREDENTIALS, SOCIALS } from '../consts';
-import headshot from '../assets/headshot.jpg';
 
-const recent = (await getPosts()).slice(0, 5);
-const featured = (await getCollection('projects', ({ data }) => data.featured))
-  .sort((a, b) => a.data.order - b.data.order);
+const latest = (await getPosts()).find((p) => !p.data.draft);
 ---
-<BaseLayout>
+<BaseLayout fullBleed>
+  <GlyphField />
   <section class="hero">
-    <Image src={headshot} alt={`Photo of ${AUTHOR}`} width={320} height={320} class="headshot" loading="eager" />
-    <div>
-      <h1>{AUTHOR}</h1>
-      <p class="ui headline">{HEADLINE}</p>
-      {CREDENTIALS.map((c) => <p class="ui small muted cred">{c}</p>)}
-      <p class="socials ui small">
-        {SOCIALS.map((s) => <a href={s.href} rel="me noopener">{s.label}</a>)}
-      </p>
-    </div>
+    <ScrambleText as="h1" text="hey, my name is abhinav." />
+    <!-- ✏️ One line about what this site is. -->
+    <p class="sub">
+      <span class="prompt">&gt;</span>
+      <ScrambleText text="i write down what i'm thinking about." delay={500} />
+      <span class="caret" aria-hidden="true"></span>
+    </p>
+    <nav class="links" aria-label="Get around">
+      <a class="primary" href="/blog/">read the blog →</a>
+      {latest && <a href={`/blog/${latest.id}/`}>latest: {latest.data.title}</a>}
+    </nav>
+    <p class="socials">
+      {SOCIALS.map((s) => <a href={s.href} rel="me noopener">{s.label.toLowerCase()}</a>)}
+    </p>
   </section>
-
-  <!-- ✏️ Your intro. Keep it short; the About page has the long version. -->
-  <p class="intro">
-    I studied computer science and computational biology at UT Austin, and I like building technology
-    that addresses real-world problems. I've worked on NLP and bioinformatics research, shipped software
-    at a Fortune 100 company, and keep starting side projects. This is also where I write down my
-    musings. More <a href="/about/">about me</a>, or what I'm up to <a href="/now/">now</a>.
-  </p>
-
-  <section>
-    <div class="section-head"><h2>Recent writing</h2><a href="/posts/">All posts →</a></div>
-    {recent.length ? <PostList posts={recent} /> : <p class="muted">Nothing yet. Soon.</p>}
-  </section>
-
-  <section>
-    <div class="section-head"><h2>Experience</h2><a href="/about/">Education & more →</a></div>
-    <ExperienceList items={experience} showMedia={false} />
-  </section>
-
-  {featured.length > 0 && (
-    <section>
-      <div class="section-head"><h2>Selected projects</h2><a href="/projects/">All projects →</a></div>
-      <div class="grid">{featured.map((p) => <ProjectCard project={p} />)}</div>
-    </section>
-  )}
 </BaseLayout>
+
 <style>
-  .hero { display: flex; gap: 1.75rem; align-items: center; }
-  .hero :global(.headshot) { width: 9.5rem; height: 9.5rem; object-fit: cover; border-radius: 50%; border: 4px solid var(--accent-soft); flex-shrink: 0; }
-  .hero h1 { font-size: 2.6rem; margin: 0; }
-  .headline { margin: 0.2rem 0 0.4rem; font-weight: 500; color: var(--accent); }
-  .cred { margin: 0; }
-  .socials { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.6rem 0 0; }
-  .intro { margin-top: 2rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; margin-top: 1rem; }
-  @media (max-width: 560px) {
-    .hero { flex-direction: column; text-align: center; }
-    .socials { justify-content: center; }
+  .hero {
+    position: relative; z-index: 2;
+    min-height: calc(100vh - 9rem);
+    display: flex; flex-direction: column; justify-content: center;
+    max-width: 56rem; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+    font-family: var(--font-mono);
+    pointer-events: none; /* let the cursor reach the glyph field… */
   }
+  .hero :global(h1), .hero a, .sub { pointer-events: auto; } /* …except on interactive bits */
+  .hero :global(h1) {
+    font: 700 clamp(2.2rem, 6.5vw, 4.75rem)/1.1 var(--font-mono);
+    letter-spacing: -0.03em; margin: 0; cursor: default;
+    width: fit-content;
+  }
+  .sub {
+    margin: 1.5rem 0 0; font-size: clamp(1rem, 2.2vw, 1.2rem); color: var(--muted);
+    width: fit-content;
+  }
+  .prompt { color: var(--accent); margin-right: 0.5rem; }
+  .caret {
+    display: inline-block; width: 0.6em; height: 1.1em; margin-left: 0.2em; vertical-align: -0.2em;
+    background: var(--accent); animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+  .links a {
+    font-size: 0.95rem; text-decoration: none; color: var(--text);
+    border: 1px solid var(--border); background: var(--bg);
+    padding: 0.6rem 1rem; border-radius: 6px; transition: border-color 0.15s, color 0.15s, transform 0.15s;
+  }
+  .links a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .links a.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .links a.primary:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .socials { display: flex; gap: 1.25rem; margin-top: 2rem; font-size: 0.85rem; }
+  .socials a { color: var(--muted); }
+  .socials a:hover { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 </style>

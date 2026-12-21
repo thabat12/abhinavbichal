@@ -15,18 +15,4 @@ const posts = defineCollection({
   }),
 });
 
-const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.{md,mdx}' }),
-  schema: ({ image }) => z.object({
-    title: z.string(),
-    description: z.string(),
-    image: image().optional(), // path relative to the .md file, e.g. ../../assets/projects/foo.png
-    tags: z.array(z.string()).default([]),
-    featured: z.boolean().default(false), // show on the home page
-    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
-    status: z.enum(['active', 'done', 'paused', 'idea']).default('active'),
-    order: z.number().default(100),
-  }),
-});
-
-export const collections = { posts, projects };
+export const collections = { posts };

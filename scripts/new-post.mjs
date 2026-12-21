@@ -2,7 +2,6 @@
 // Usage:
 //   npm run new -- "My post title"                 → blank post
 //   npm run new -- "A thought" --template musing   → quick musing
-//   npm run new -- "Cool thing" --template project → new project entry
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,18 +13,18 @@ const template = tIdx >= 0 ? args.splice(tIdx, 2)[1] : 'post';
 const title = args.join(' ').trim();
 
 if (!title) {
-  console.error('Usage: npm run new -- "Post title" [--template post|musing|project]');
+  console.error('Usage: npm run new -- "Post title" [--template post|musing]');
   process.exit(1);
 }
 const tplPath = join(root, 'templates', `${template}.md`);
 if (!existsSync(tplPath)) {
-  console.error(`No template "${template}". Available: post, musing, project (see /templates).`);
+  console.error(`No template "${template}". See the templates/ folder for options.`);
   process.exit(1);
 }
 
 const slug = title.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
 const date = new Date().toISOString().slice(0, 10);
-const dir = join(root, 'src', 'content', template === 'project' ? 'projects' : 'posts');
+const dir = join(root, 'src', 'content', 'posts');
 const file = join(dir, `${slug}.md`);
 
 if (existsSync(file)) {

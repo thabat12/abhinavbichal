@@ -23,8 +23,8 @@ const { title, description, date, updated, tags, draft } = post.data;
     )}
   </article>
   {(prev || next) && <nav class="pager ui small" aria-label="More posts">
-    {next ? <a href={`/posts/${next.id}/`}>← {next.data.title}</a> : <span />}
-    {prev ? <a href={`/posts/${prev.id}/`}>{prev.data.title} →</a> : <span />}
+    {next ? <a href={`/blog/${next.id}/`}>← {next.data.title}</a> : <span />}
+    {prev ? <a href={`/blog/${prev.id}/`}>{prev.data.title} →</a> : <span />}
   </nav>}
 </BaseLayout>
 <style>
