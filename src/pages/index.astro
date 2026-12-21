@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ExperienceList from '../components/ExperienceList.astro';
+import { getPosts } from '../lib/posts';
+import { experience } from '../data/experience';
+import { AUTHOR, HEADLINE, CREDENTIALS, SOCIALS } from '../consts';
+import headshot from '../assets/headshot.jpg';
+
+const recent = (await getPosts()).slice(0, 5);
+const featured = (await getCollection('projects', ({ data }) => data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout>
+  <section class="hero">
+    <Image src={headshot} alt={`Photo of ${AUTHOR}`} width={320} height={320} class="headshot" loading="eager" />
+    <div>
+      <h1>{AUTHOR}</h1>
+      <p class="ui headline">{HEADLINE}</p>
+      {CREDENTIALS.map((c) => <p class="ui small muted cred">{c}</p>)}
+      <p class="socials ui small">
+        {SOCIALS.map((s) => <a href={s.href} rel="me noopener">{s.label}</a>)}
+      </p>
+    </div>
+  </section>
+
+  <!-- ✏️ Your intro. Keep it short; the About page has the long version. -->
+  <p class="intro">
+    I studied computer science and computational biology at UT Austin, and I like building technology
+    that addresses real-world problems. I've worked on NLP and bioinformatics research, shipped software
+    at a Fortune 100 company, and keep starting side projects. This is also where I write down my
+    musings. More <a href="/about/">about me</a>, or what I'm up to <a href="/now/">now</a>.
+  </p>
+
+  <section>
+    <div class="section-head"><h2>Recent writing</h2><a href="/posts/">All posts →</a></div>
+    {recent.length ? <PostList posts={recent} /> : <p class="muted">Nothing yet. Soon.</p>}
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Experience</h2><a href="/about/">Education & more →</a></div>
+    <ExperienceList items={experience} showMedia={false} />
+  </section>
+
+  {featured.length > 0 && (
+    <section>
+      <div class="section-head"><h2>Selected projects</h2><a href="/projects/">All projects →</a></div>
+      <div class="grid">{featured.map((p) => <ProjectCard project={p} />)}</div>
+    </section>
+  )}
+</BaseLayout>
+<style>
+  .hero { display: flex; gap: 1.75rem; align-items: center; }
+  .hero :global(.headshot) { width: 9.5rem; height: 9.5rem; object-fit: cover; border-radius: 50%; border: 4px solid var(--accent-soft); flex-shrink: 0; }
+  .hero h1 { font-size: 2.6rem; margin: 0; }
+  .headline { margin: 0.2rem 0 0.4rem; font-weight: 500; color: var(--accent); }
+  .cred { margin: 0; }
+  .socials { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.6rem 0 0; }
+  .intro { margin-top: 2rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+  @media (max-width: 560px) {
+    .hero { flex-direction: column; text-align: center; }
+    .socials { justify-content: center; }
+  }
+</style>

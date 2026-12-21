@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Experience } from '../data/experience';
+interface Props { items: Experience[]; showMedia?: boolean; }
+const { items, showMedia = true } = Astro.props;
+---
+<ol class="timeline">
+  {items.map((e) => (
+    <li>
+      <div class="head">
+        <h3>{e.role} <span class="at">@ {e.org}</span></h3>
+        <span class="ui small muted dates">{e.dates}</span>
+      </div>
+      {e.detail && <p class="ui small muted meta">{e.detail} · {e.location}</p>}
+      <p class="desc">{e.description}</p>
+      {showMedia && e.media && (
+        <div class="media">
+          {e.media.map((m) => {
+            const img = <Image src={m.img} alt={m.alt} width={480} />;
+            return m.url ? <a href={m.url} target="_blank" rel="noopener" title={m.alt}>{img}</a> : img;
+          })}
+        </div>
+      )}
+    </li>
+  ))}
+</ol>
+<style>
+  .timeline { list-style: none; padding: 0; margin: 1rem 0 0; }
+  li { position: relative; padding: 0 0 1.75rem 1.4rem; border-left: 3px solid var(--border); transition: border-color 0.2s; }
+  li:hover { border-left-color: var(--accent); }
+  li:last-child { padding-bottom: 0.25rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
+  h3 { margin: 0; font-size: 1.1rem; }
+  .at { font-weight: 400; color: var(--muted); }
+  .meta { margin: 0.1rem 0 0; }
+  .desc { margin: 0.4rem 0 0; }
+  .media { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
+  .media :global(img) { width: 15rem; height: 9rem; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .media a:hover :global(img) { border-color: var(--accent); }
+</style>

@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; }
+const { project } = Astro.props;
+const { title, description, image, tags, links, status } = project.data;
+const primary = links[0]?.url;
+---
+<article class="card">
+  {image && (
+    primary
+      ? <a href={primary} tabindex="-1" aria-hidden="true"><Image src={image} alt="" width={640} class="thumb" /></a>
+      : <Image src={image} alt="" width={640} class="thumb" />
+  )}
+  <div class="body">
+    <h3>
+      {primary ? <a href={primary}>{title}</a> : title}
+      {status === 'active' && <span class="pill ui">active</span>}
+    </h3>
+    <p class="small">{description}</p>
+    <slot />
+    {tags.length > 0 && <p class="ui tags small muted">{tags.join(' · ')}</p>}
+    {links.length > 0 && (
+      <p class="ui small links">{links.map((l) => <a href={l.url} target={l.url.startsWith('/') ? undefined : '_blank'} rel="noopener">{l.label} ↗</a>)}</p>
+    )}
+  </div>
+</article>
+<style>
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s; }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .card :global(.thumb) { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0; display: block; }
+  .body { padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; flex: 1; }
+  h3 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+  h3 a { color: var(--text); text-decoration: none; }
+  h3 a:hover { color: var(--accent); }
+  p { margin: 0 0 0.5rem; line-height: 1.55; }
+  .tags { margin-top: auto; }
+  .links { display: flex; gap: 0.9rem; margin: 0; }
+  .pill { font-size: 0.65rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; vertical-align: middle; margin-left: 0.4rem; padding: 0.15rem 0.4rem; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+</style>
