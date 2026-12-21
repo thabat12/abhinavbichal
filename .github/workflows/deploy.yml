@@ -1,6 +1,7 @@
-# Deploys on every push to main. Requires the stack to be created with GitHubRepo set,
-# and these repo variables (Settings → Secrets and variables → Actions → Variables):
-#   AWS_DEPLOY_ROLE_ARN, S3_BUCKET, CLOUDFRONT_DISTRIBUTION_ID
+# Deploys on every push to master. Requires the AWS stack to be created with GitHubRepo set
+# (see README), and ONE repo variable (Settings → Secrets and variables → Actions → Variables):
+#   AWS_DEPLOY_ROLE_ARN  = the DeployRoleArn output of the stack
+# Bucket, CloudFront ID and site URL are read from the stack's outputs at deploy time.
 name: Deploy
 on:
   push:
@@ -29,5 +30,4 @@ jobs:
           aws-region: us-east-1
       - run: bash scripts/deploy.sh
         env:
-          BUCKET: ${{ vars.S3_BUCKET }}
-          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+          STACK_NAME: personal-blog
