@@ -45,54 +45,49 @@ draft: false
 Built-in: RSS feed (`/rss.xml`), sitemap, tag pages, reading time, prev/next links,
 light/dark mode, syntax highlighting, 404 page.
 
-## AWS hosting (one-time setup)
+## Hosting on AWS
 
 The stack in `infra/blog-stack.yaml` creates a **private** S3 bucket, a CloudFront distribution
-(HTTPS, pretty URLs, custom 404), and optionally an ACM certificate + Route 53 records for your
-domain and an IAM role so GitHub Actions can deploy. Cost for a personal blog is typically
-well under $1/month (plus ~$0.50/month per Route 53 hosted zone and your domain registration).
+(HTTPS, pretty URLs, custom 404) with a free `https://dxxxx.cloudfront.net` address, and an IAM
+role that lets GitHub Actions deploy. Cost for a personal blog is typically well under $1/month.
 
-Requires Node 22+. Prereqs for deploying: [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
-configured (`aws configure` or `aws sso login`). Deploy in **us-east-1** (CloudFront certificates
-must live there).
+### One-time setup
 
-**Option A — no custom domain yet** (uses a `dxxxx.cloudfront.net` URL):
+You need the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html)
+installed and logged in (`aws configure`).
 
-```bash
-aws cloudformation deploy --region us-east-1 --stack-name personal-blog \
-  --template-file infra/blog-stack.yaml
-```
+1. **Create the stack** (takes a few minutes; mostly waiting on CloudFront):
 
-**Option B — with your domain** (domain's hosted zone must already be in Route 53; if you buy
-the domain through Route 53 this is automatic):
+   ```bash
+   aws cloudformation deploy --region us-east-1 --stack-name personal-blog \
+     --template-file infra/blog-stack.yaml --capabilities CAPABILITY_IAM \
+     --parameter-overrides GitHubRepo=thabat12/abhinavbichal
+   ```
 
-```bash
-aws cloudformation deploy --region us-east-1 --stack-name personal-blog \
-  --template-file infra/blog-stack.yaml \
-  --parameter-overrides DomainName=abhinavbichal.com HostedZoneId=Z0123456789ABC
-```
+   If it fails because GitHub's OIDC provider already exists in your account, add
+   `CreateGitHubOidcProvider=false` to `--parameter-overrides` and run it again.
 
-(Certificate validation can take 5–30 minutes on first deploy.) You can start with A and
-re-run with B later.
+2. **Get the outputs** (your site URL and the deploy role):
 
-Then publish:
+   ```bash
+   aws cloudformation describe-stacks --region us-east-1 --stack-name personal-blog \
+     --query 'Stacks[0].Outputs' --output table
+   ```
 
-```bash
-npm run deploy     # builds, syncs to S3, invalidates CloudFront
-aws cloudformation describe-stacks --stack-name personal-blog --region us-east-1 \
-  --query 'Stacks[0].Outputs'   # shows your site URL
-```
+3. **Tell GitHub about the role**: repo **Settings → Secrets and variables → Actions →
+   Variables → New repository variable**, name `AWS_DEPLOY_ROLE_ARN`, value = `DeployRoleArn`.
 
-`site` in `astro.config.mjs` is set to `https://abhinavbichal.com`; change it if your URL differs.
+4. **Deploy**: push to `master`, or run **Actions → Deploy → Run workflow**. Your site is live at
+   the `SiteURL` output.
 
-### Optional: auto-deploy on `git push`
+From then on, every push to `master` builds and deploys automatically
+(`.github/workflows/deploy.yml`). No AWS keys are stored in GitHub; it uses short-lived
+credentials scoped to this site only.
 
-1. Push this folder to a GitHub repo.
-2. Re-deploy the stack with `GitHubRepo=thabat12/abhinavbichal` added to `--parameter-overrides`
-   and `--capabilities CAPABILITY_IAM` added to the command (it creates an IAM role)
-   (add `CreateGitHubOidcProvider=false` if your account already has GitHub's OIDC provider).
-3. In the repo's Settings → Secrets and variables → Actions → **Variables**, add
-   `AWS_DEPLOY_ROLE_ARN`, `S3_BUCKET` and `CLOUDFRONT_DISTRIBUTION_ID` from the stack outputs.
+You can also deploy from your own machine any time with `npm run deploy`.
 
-Now every push to `master` builds and deploys (`.github/workflows/deploy.yml`). No long-lived
-AWS keys are stored in GitHub.
+### Adding a custom domain later
+
+If you buy a domain (easiest through Route 53, which creates the hosted zone for you), re-run
+step 1 with `DomainName=yourdomain.com HostedZoneId=Z...` added to `--parameter-overrides`.
+That adds an HTTPS certificate and DNS records; the next deploy uses the new URL automatically.
