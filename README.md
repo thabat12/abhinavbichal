@@ -20,8 +20,7 @@ Drafts (`draft: true`) show up in `npm run dev` with a "draft" label but are nev
 | --- | --- |
 | Name, social links, nav | `src/consts.ts` |
 | Home page text | `src/pages/index.astro` |
-| Home page glyph animation (cell size, radius, trail length, characters) | `CONFIG` in `src/components/GlyphField.astro` |
-| Heading "decode" effect | `src/components/ScrambleText.astro` |
+| Home page dot animation (spacing, glow radius, softness) | `CONFIG` in `src/components/DotField.astro` |
 | Blog posts | `src/content/posts/*.md` |
 | New-post templates | `templates/` (add your own: `templates/foo.md` → `--template foo`) |
 | Colors, fonts, spacing | `src/styles/global.css` (CSS variables at the top) |
