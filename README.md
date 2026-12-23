@@ -3,7 +3,37 @@
 My personal website and blog. A fast, static site built with [Astro](https://astro.build), hosted on AWS
 (S3 + CloudFront). Posts are plain Markdown files.
 
-## Daily workflow: write a musing → publish
+## Writing in the editor (recommended)
+
+There's a private editor at **`/admin/`** on the live site (e.g.
+`https://d1s0kf261ytuco.cloudfront.net/admin/`). Write with a formatting toolbar or raw Markdown,
+drag in images, see a live preview styled like the real post page, and edit any existing post.
+
+**How it's secured:** the editor is [Sveltia CMS](https://sveltiacms.app/), served from this site.
+To sign in you paste a GitHub token that can write to this repository, and every save is a commit
+that GitHub itself authorizes, so only accounts with write access to the repo can create or edit
+posts. Without such a token the page can't change anything. It's also hidden from search engines.
+
+**One-time: create your sign-in token**
+
+1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+   Generate new token**.
+2. Repository access: **Only select repositories** → `thabat12/abhinavbichal`.
+3. Permissions → Repository permissions → **Contents: Read and write** (nothing else needed).
+4. Pick an expiration (e.g. 1 year), generate, and paste it into the editor's
+   **Sign In Using Access Token**. The browser remembers it until you sign out.
+
+Never share the token. If it leaks, delete it on that same GitHub page and make a new one.
+
+**Writing flow**
+
+- **Posts → New**: title, optional summary, date, tags, and the post itself.
+- **Draft** is on by default: saving keeps the post hidden. Turn it off and save to publish.
+- **Save** commits to `master`; the deploy workflow puts it live in about a minute.
+- Images you add are resized (max 1800px wide), converted to WebP, and stored in
+  `public/images/posts/`.
+
+## Writing from the terminal
 
 ```bash
 npm run new -- "The thing I was thinking about" --template musing   # or: --template post
