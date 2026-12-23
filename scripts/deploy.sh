@@ -12,8 +12,14 @@ output() {
 }
 BUCKET="${BUCKET:-$(output BucketName)}"
 DISTRIBUTION_ID="${DISTRIBUTION_ID:-$(output DistributionId)}"
+export SITE_URL="${SITE_URL:-$(output SiteURL)}"
 
-echo "→ Building…"
+if [[ -z "$BUCKET" || "$BUCKET" == "None" ]]; then
+  echo "Couldn't find stack '$STACK_NAME' in $REGION. Create it first (see README)." >&2
+  exit 1
+fi
+
+echo "→ Building for $SITE_URL…"
 npm run build --silent
 
 echo "→ Uploading to s3://$BUCKET"
@@ -29,4 +35,4 @@ echo "→ Invalidating CloudFront ($DISTRIBUTION_ID)"
 aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" \
   --query 'Invalidation.Id' --output text
 
-echo "✓ Deployed."
+echo "✓ Deployed: $SITE_URL"

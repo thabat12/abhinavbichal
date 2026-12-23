@@ -1,6 +1,7 @@
-# Deploys on every push to main. Requires the stack to be created with GitHubRepo set,
-# and these repo variables (Settings → Secrets and variables → Actions → Variables):
-#   AWS_DEPLOY_ROLE_ARN, S3_BUCKET, CLOUDFRONT_DISTRIBUTION_ID
+# Deploys on every push to master. Requires the AWS stack to be created with GitHubRepo set
+# (see README), and ONE repo variable (Settings → Secrets and variables → Actions → Variables):
+#   AWS_DEPLOY_ROLE_ARN  = the DeployRoleArn output of the stack
+# Bucket, CloudFront ID and site URL are read from the stack's outputs at deploy time.
 name: Deploy
 on:
   push:
@@ -17,17 +18,21 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: aws-actions/configure-aws-credentials@v4
+      - name: Check AWS_DEPLOY_ROLE_ARN is set
+        if: ${{ vars.AWS_DEPLOY_ROLE_ARN == '' }}
+        run: |
+          echo "::error::Repo variable AWS_DEPLOY_ROLE_ARN is not set. Add it under Settings → Secrets and variables → Actions → Variables (value: the DeployRoleArn stack output)."
+          exit 1
+      - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
       - run: bash scripts/deploy.sh
         env:
-          BUCKET: ${{ vars.S3_BUCKET }}
-          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+          STACK_NAME: personal-blog
