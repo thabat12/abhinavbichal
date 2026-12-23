@@ -1,0 +1,113 @@
+{
+  "app_title": "Journal editor",
+  "logo": {
+    "src": "/favicon.svg"
+  },
+  "backend": {
+    "name": "github",
+    "repo": "thabat12/abhinavbichal",
+    "branch": "master",
+    "auth_methods": [
+      "token"
+    ],
+    "commit_messages": {
+      "create": "Publish post “{{slug}}”",
+      "update": "Update post “{{slug}}”",
+      "delete": "Delete post “{{slug}}”",
+      "uploadMedia": "Upload image “{{path}}”",
+      "deleteMedia": "Delete image “{{path}}”"
+    }
+  },
+  "media_folder": "public/images/posts",
+  "public_folder": "/images/posts",
+  "media_library": {
+    "name": "default",
+    "config": {
+      "max_file_size": 15000000,
+      "slugify_filename": true,
+      "transformations": {
+        "raster_image": {
+          "format": "webp",
+          "quality": 85,
+          "width": 1800
+        }
+      }
+    }
+  },
+  "output": {
+    "omit_empty_optional_fields": true
+  },
+  "collections": [
+    {
+      "name": "posts",
+      "label": "Posts",
+      "label_singular": "Post",
+      "description": "Your journal. Posts marked as draft are saved but not shown on the site.",
+      "folder": "src/content/posts",
+      "extension": "md",
+      "format": "frontmatter",
+      "create": true,
+      "slug": "{{slug}}",
+      "preview_path": "blog/{{slug}}/",
+      "summary": "{{title}}{{draft | ternary(' (draft)', '')}}",
+      "sortable_fields": [
+        "date",
+        "title"
+      ],
+      "fields": [
+        {
+          "name": "title",
+          "label": "Title",
+          "widget": "string"
+        },
+        {
+          "name": "description",
+          "label": "Summary",
+          "widget": "string",
+          "required": false,
+          "hint": "One line shown under the title and in post lists. Optional."
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "widget": "datetime",
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "default": "{{now}}"
+        },
+        {
+          "name": "updated",
+          "label": "Updated on",
+          "widget": "datetime",
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "required": false,
+          "hint": "Optional. Set this if you revise a post after publishing it."
+        },
+        {
+          "name": "tags",
+          "label": "Tags",
+          "widget": "list",
+          "required": false,
+          "default": []
+        },
+        {
+          "name": "draft",
+          "label": "Draft",
+          "widget": "boolean",
+          "default": true,
+          "hint": "While on, the post is saved but hidden from the site. Turn off to publish."
+        },
+        {
+          "name": "body",
+          "label": "Post",
+          "widget": "markdown",
+          "modes": [
+            "rich_text",
+            "raw"
+          ]
+        }
+      ]
+    }
+  ]
+}

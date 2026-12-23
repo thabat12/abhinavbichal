@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Journal editor</title>
+  </head>
+  <body>
+    <!--
+      Private editor for the blog (Sveltia CMS, served from this site).
+      Security: signing in requires a GitHub token with write access to the repository, and every
+      save is a commit that GitHub itself authorizes. Without such a token this page can do nothing.
+    -->
+    <script>window.CMS_MANUAL_INIT = true;</script>
+    <script src="/admin/cms/sveltia-cms.js"></script>
+    <script>
+      (async () => {
+        // Make the live preview look like the real post page (styles: src/pages/admin/preview.css.ts)
+        CMS.registerPreviewStyle('/admin/preview.css');
+        const config = await (await fetch('/admin/config.json', { cache: 'no-store' })).json();
+        CMS.init({ config: { ...config, load_config_file: false } });
+      })();
+    </script>
+  </body>
+</html>

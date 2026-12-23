@@ -8,11 +8,14 @@
     "build": "astro build",
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
-    "deploy": "bash scripts/deploy.sh"
+    "deploy": "bash scripts/deploy.sh",
+    "predev": "node scripts/copy-cms.mjs",
+    "prebuild": "node scripts/copy-cms.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
+    "@sveltia/cms": "^5.20.0",
     "astro": "^7.5.2"
   }
 }
