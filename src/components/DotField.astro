@@ -1,0 +1,73 @@
+---
+// A quiet field of dots that softly brightens around the cursor.
+// Tweak CONFIG in the script to change the feel.
+---
+<canvas id="dot-field" aria-hidden="true"></canvas>
+<style>
+  #dot-field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+</style>
+<script>
+  const CONFIG = {
+    spacing: 30,      // px between dots
+    radius: 170,      // reach of the cursor's glow
+    baseSize: 0.9,    // resting dot radius (px)
+    growSize: 1.6,    // extra radius at full glow
+    baseAlpha: 0.13,  // resting visibility
+    glowAlpha: 0.35,  // extra visibility at full glow
+    ease: 0.06,       // how slowly dots follow the cursor (lower = calmer)
+  };
+
+  const canvas = document.getElementById('dot-field') as HTMLCanvasElement | null;
+  if (canvas) {
+    const ctx = canvas.getContext('2d')!;
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cols = 0, rows = 0, glow = new Float32Array(0), color = '#000';
+    const pointer = { x: -1e4, y: -1e4 };
+    let raf = 0;
+
+    const setup = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(innerWidth / CONFIG.spacing) + 1;
+      rows = Math.ceil(innerHeight / CONFIG.spacing) + 1;
+      glow = new Float32Array(cols * rows);
+      color = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+      draw();
+    };
+
+    // returns true while anything is still easing, so we can sleep when idle
+    const draw = () => {
+      const { spacing: s, radius: R } = CONFIG;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ctx.fillStyle = color;
+      let moving = false;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c, x = c * s, y = r * s;
+          const d = Math.hypot(x - pointer.x, y - pointer.y);
+          const target = d < R ? Math.pow(1 - d / R, 2) : 0;
+          glow[i] += (target - glow[i]) * (reduceMotion ? 1 : CONFIG.ease);
+          if (Math.abs(target - glow[i]) > 0.003) moving = true;
+          const g = glow[i];
+          ctx.globalAlpha = CONFIG.baseAlpha + g * CONFIG.glowAlpha;
+          ctx.beginPath();
+          ctx.arc(x, y, CONFIG.baseSize + g * CONFIG.growSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      return moving;
+    };
+
+    const loop = () => { raf = draw() ? requestAnimationFrame(loop) : 0; };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+    addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; wake(); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { pointer.x = pointer.y = -1e4; wake(); });
+    let t: number;
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(setup, 150); });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setup);
+    setup();
+  }
+</script>

@@ -1,12 +1,12 @@
 /* ─── Theme tokens: tweak these to restyle the whole site ─────────── */
 :root {
-  --bg: #faf6ef;
-  --surface: #f3ebdd;
-  --text: #291f1d;
-  --muted: #6e615a;
-  --border: #e6d8bd;
-  --accent: #8a5a3f;
-  --accent-soft: #ede2d0;
+  --bg: #f8f5ef;
+  --surface: #f1ece3;
+  --text: #3a3330;
+  --muted: #857a72;
+  --border: #e7e0d4;
+  --accent: #8c6e5d;
+  --accent-soft: #eee7dc;
   --font-body: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-ui: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -15,13 +15,13 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #17130f;
-    --surface: #211b16;
-    --text: #efe6da;
-    --muted: #a99b8d;
-    --border: #3a2f26;
-    --accent: #d9a27f;
-    --accent-soft: #33271e;
+    --bg: #1b1917;
+    --surface: #23201d;
+    --text: #ddd5cb;
+    --muted: #958b81;
+    --border: #322e2a;
+    --accent: #c2a892;
+    --accent-soft: #2c2723;
   }
   .astro-code, .astro-code span {
     color: var(--shiki-dark) !important;
@@ -30,7 +30,14 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+
+/* Smooth page-to-page navigation: the header stays put, the page content cross-fades.
+   (Browsers without support just navigate normally.) */
+@view-transition { navigation: auto; }
+header { view-transition-name: site-header; }
+::view-transition-group(site-header) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
 body {
   margin: 0;
   background: var(--bg);
@@ -78,3 +85,4 @@ th, td { border-bottom: 1px solid var(--border); padding: 0.5rem; text-align: le
 /* Full-bleed pages (home): keep chrome above the background canvas */
 body.full-bleed header, body.full-bleed footer { position: relative; z-index: 2; background: var(--bg); }
 main.bleed { padding: 0; }
+body.full-bleed footer { border-top-color: transparent; }

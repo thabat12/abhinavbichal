@@ -9,7 +9,7 @@ Personal site + blog built with Astro, hosted on AWS (S3 + CloudFront). See READ
 
 ## Project notes
 - Blog posts: `src/content/posts/*.md`. `draft: true` posts are not published.
-- Home page: `src/pages/index.astro`; background animation: `src/components/GlyphField.astro`.
+- Home page: `src/pages/index.astro`; background animation: `src/components/DotField.astro`.
 - Site settings (name, socials, nav): `src/consts.ts`.
 - Infra: `infra/blog-stack.yaml` (CloudFormation stack `personal-blog`, us-east-1). Changes to it need
   the stack re-deployed by the owner from their machine before they take effect.
