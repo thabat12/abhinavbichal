@@ -1,5 +1,5 @@
 ---
-title: I Just Turned 24, and Here Are The Top 3 Biggest Lessons I've Learned About Life So Far
+title: About Turning 24 Years Old
 description: Reflecting on the past 24 years, and looking forward for what's to come
 date: 2026-12-23
 updated: 2026-12-23
